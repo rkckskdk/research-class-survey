@@ -192,7 +192,7 @@ function show(focus=true){
   $('stage').classList.toggle('big',i<0);
   move(i<0?0:Math.min(1,i/n));
   if(i<0)panel.innerHTML=`<h1 tabindex="-1">연구수업 프로젝트에<br>참여해 주셔서 감사합니다.</h1>
-    <p class="hint">연구수업 프로젝트는 2024년부터 시작하여 망원동 등 지역 주민분들 <strong><span id="total">${total.toLocaleString('ko-KR')}</span>명</strong>이 참여하신 프로젝트로, 망원동을 더 건강하게 만들기 위해서 진행하고 있습니다.</p>
+    <p class="hint">연구수업 프로젝트는 2023년부터 시작하여 망원동 등 지역 주민분들 <strong><span id="total">${total.toLocaleString('ko-KR')}</span>명</strong>이 참여하신 프로젝트로, 망원동을 더 건강하게 만들기 위해서 진행하고 있습니다.</p>
     <div class="go"><button class="main" id="start">시작하기</button></div>`;
   else if(i<n){
     const s=STEPS[i];
