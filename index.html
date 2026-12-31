@@ -25,11 +25,8 @@ main{min-height:100%;display:grid;grid-template-rows:auto 1fr}
 .stage{background:var(--sky);position:relative;height:clamp(150px,27vh,250px);display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
 .stage.big{height:clamp(240px,44vh,400px)}
 .stage::after{content:"";position:absolute;inset:auto 0 0;height:15%;background:var(--blue)}
-.stage .brand svg{height:30px;width:auto;margin:0}
 .stage>svg{position:relative;z-index:1;height:94%;margin-bottom:8px;overflow:visible}
-.brand{display:flex;align-items:center;gap:9px;position:absolute;top:16px;left:20px;margin:0;font-weight:700;font-size:15px;z-index:2}
 .panel{padding:24px 20px 28px;display:flex;flex-direction:column;width:100%;max-width:600px;margin:auto;height:100%}
-@media(max-width:859px){.stage>svg{left:min(17vw,70px)}.stage.big>svg{left:0}}
 @media(min-width:860px){
 main{grid-template:1fr/42% 1fr}
 .stage,.stage.big{height:auto}
@@ -38,7 +35,7 @@ main{grid-template:1fr/42% 1fr}
 }
 </style>
 <main>
-<div class="stage big" id="stage"><p class="brand"><svg viewBox="0 0 341 420" aria-hidden="true"><mask id="cut"><path fill="#fff" d="M0 0h341v420H0z"/><circle cx="36" cy="249" r="56"/><circle cx="306" cy="249" r="56"/><circle cx="171" cy="399" r="67"/></mask><g fill="var(--blue)" mask="url(#cut)"><circle cx="171" cy="67" r="67"/><path d="M0 121h341v299H0z"/></g></svg>바디컨설팅 망원점</p>
+<div class="stage big" id="stage">
 <svg viewBox="0 0 220 270" aria-hidden="true"><g id="fig" fill="none" stroke-linecap="round" stroke-linejoin="round"></g></svg></div>
 <style>
 h1{font-weight:900;font-size:clamp(27px,6vw,38px);line-height:1.25;letter-spacing:-.02em;margin:0 0 8px;outline:none}
@@ -63,6 +60,8 @@ input[type=text]:focus,textarea:focus{border-color:var(--blue);outline:none}
 .agree{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:15px}
 .agree input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--blue)}
 .terms{margin:-4px 0 12px 36px;font-size:14px;line-height:1.6;color:var(--soft)}
+.nth{margin:0 0 6px;font-weight:700;color:var(--blue)}
+.hint strong{color:var(--ink)}
 .err{color:var(--err);font-weight:700;margin:0 0 12px;min-height:26px}
 .go{margin-top:auto;display:grid;gap:10px}
 @media(min-width:860px){.go{margin-top:8px}}
@@ -108,7 +107,9 @@ async function send(answers){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);
   try{
     const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({...answers,id:SID}),signal:c.signal});
-    if(!(await r.json()).ok)throw new Error('not saved');
+    const j=await r.json();
+    if(!j.ok)throw new Error('not saved');
+    mine=+j.no||0;
   }finally{clearTimeout(t)}
 }
 /* ------------------------------------------- */
@@ -116,6 +117,8 @@ async function send(answers){
 const $=i=>document.getElementById(i),panel=$('panel');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const blank=()=>({teacher:'',score:0,good:'',bad:'',name:'',bank:'',acct:'',agree:false});
+/* 숫자를 불러오지 못하면 이 값을 보여줍니다 */
+let total=1296,mine=0;
 let i=-1,a=blank(),review='',timer=0;
 
 /* 문항이 넘어갈수록 앉은 자세에서 일어서며 기지개를 켭니다 */
@@ -186,8 +189,8 @@ function show(focus=true){
   const n=STEPS.length;
   $('stage').classList.toggle('big',i<0);
   move(i<0?0:Math.min(1,i/n));
-  if(i<0)panel.innerHTML=`<h1 tabindex="-1">오늘 운동,<br>정말 잘 해내셨어요!</h1>
-    <p class="hint">질문 ${n}개, 2분이면 끝나요. 솔직한 이야기가 가장 큰 도움이 됩니다.</p>
+  if(i<0)panel.innerHTML=`<h1 tabindex="-1">연구수업 프로젝트에<br>참여해 주셔서 감사합니다.</h1>
+    <p class="hint">연구수업 프로젝트는 2024년부터 시작하여 망원동 등 지역 주민분들 <strong><span id="total">${total.toLocaleString('ko-KR')}</span>명</strong>이 참여하신 프로젝트로, 망원동을 더 건강하게 만들기 위해서 진행하고 있습니다.</p>
     <div class="go"><button class="main" id="start">시작하기</button></div>`;
   else if(i<n){
     const s=STEPS[i];
@@ -195,7 +198,8 @@ function show(focus=true){
     <form id="f" novalidate><h1 tabindex="-1">${s.q}</h1><p class="hint">${s.hint}</p>${FIELD[s.type]()}
     <p class="err" id="err" role="alert"></p>
     <div class="go">${s.type==='bad'?'<button type="button" class="alt" id="none">딱히 없었어요</button>':''}<button class="main" id="next">${i===n-1?'제출하기':'다음'}</button></div></form>`;
-  }else panel.innerHTML=`<h1 tabindex="-1">제출이 끝났어요.<br>고맙습니다!</h1>
+  }else panel.innerHTML=`<h1 tabindex="-1">제출이 끝났어요.<br>고맙습니다!</h1>${mine?`
+    <p class="nth">${mine.toLocaleString('ko-KR')}번째 참여자가 되셨어요.</p>`:''}
     <p class="hint">괜찮으시다면 후기도 남겨주세요. 적어주신 내용을 아래에 옮겨두었어요.</p>
     <label>내 후기<textarea id="review">${esc(review)}</textarea></label>
     <div class="duo">
@@ -246,6 +250,7 @@ const hot=window.claude?.hot;
 const boot=d=>{if(d&&d.a){i=Math.min(d.i,STEPS.length);a={...blank(),...d.a};review=d.review||''}show(false)};
 hot?.snapshot?.(()=>{if(i>=0&&i<STEPS.length)read();const {acct,bank,agree,...rest}=a;return{i,a:rest,review}});
 draw(0);
+if(LIVE)fetch(ENDPOINT).then(r=>r.json()).then(j=>{if(j.count>=total){total=j.count;if($('total'))$('total').textContent=total.toLocaleString('ko-KR')}}).catch(()=>{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
