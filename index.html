@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:500 17px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
 button,.main{line-height:1.3}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 h1:focus-visible{outline:none}
@@ -47,9 +47,10 @@ h1{font-weight:900;font-size:clamp(27px,6vw,38px);line-height:1.25;letter-spacin
 form{display:flex;flex-direction:column;flex:1}
 @media(min-width:860px){form{flex:none}}
 label{font-weight:700;display:block;margin-bottom:14px}
-input[type=text],textarea{display:block;width:100%;margin-top:6px;border:2px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff;min-height:54px}
+input[type=text],textarea,select{display:block;width:100%;margin-top:6px;border:2px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff;min-height:54px}
 textarea{min-height:130px;resize:vertical}
-input[type=text]:focus,textarea:focus{border-color:var(--blue);outline:none}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none}
+select{appearance:none;-webkit-appearance:none;font-weight:500;color:inherit;cursor:pointer;padding-right:44px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%230d1f35' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center}
 .opts{display:grid;gap:10px;margin-bottom:14px}
 .opt{min-height:58px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 18px;text-align:left;font-weight:700;cursor:pointer}
 .opt[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -60,8 +61,8 @@ input[type=text]:focus,textarea:focus{border-color:var(--blue);outline:none}
 .agree{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:15px}
 .agree input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--blue)}
 .terms{margin:-4px 0 12px 36px;font-size:14px;line-height:1.6;color:var(--soft)}
-.nth{margin:0 0 6px;font-weight:700;color:var(--blue)}
 .hint strong{color:var(--ink)}
+.flat{margin:0 0 12px}
 .err{color:var(--err);font-weight:700;margin:0 0 12px;min-height:26px}
 .go{margin-top:auto;display:grid;gap:10px}
 @media(min-width:860px){.go{margin-top:8px}}
@@ -74,9 +75,6 @@ input[type=text]:focus,textarea:focus{border-color:var(--blue);outline:none}
 .site strong{font-size:clamp(20px,6.2vw,27px);font-weight:900;letter-spacing:-.02em}
 .google{background:#4285f4;border-color:#4285f4;color:#fff}
 .kakao{background:#fee500;border-color:#fee500;color:#191919}
-.note{font-size:14px;color:var(--soft);margin:14px 0 0}
-#copied+.faint{margin-top:0}
-.faint{font-size:13px;color:#7b8896;text-align:center}
 
 </style>
 <section class="panel" id="panel" aria-live="polite"></section>
@@ -89,11 +87,12 @@ const LINKS={
   kakao:'https://place.map.kakao.com/2023862319'
 };
 const TEACHERS=['강찬웅','김원태'];
+const BANKS=['국민은행','신한은행','우리은행','하나은행','농협은행','기업은행','카카오뱅크','토스뱅크','케이뱅크','새마을금고','우체국','신협','수협은행','SC제일은행','iM뱅크 (대구은행)','부산은행','경남은행','광주은행','전북은행','제주은행'];
 const STEPS=[
-  {id:'teacher',q:'오늘 어떤 바디컨설턴트와 운동하셨나요?',hint:'바디컨설턴트를 눌러주세요.',type:'teacher',need:'바디컨설턴트를 선택하거나 이름을 적어주세요.'},
+  {id:'teacher',q:'오늘 어떤 바디컨설턴트와 운동하셨나요?',type:'teacher',need:'바디컨설턴트를 선택해 주세요.'},
   {id:'score',q:'오늘 체험은 몇 점인가요?',hint:'솔직하게 눌러주시면 큰 도움이 돼요.',type:'score',need:'점수를 눌러주세요.'},
   {id:'good',q:'가장 좋았던 점은 무엇인가요?',hint:'자세히 적어주실수록 바디컨설턴트의 수업 개발에 큰 도움이 됩니다. 감사합니다!',type:'good',min:50,need:'좋았던 점을 적어주세요.'},
-  {id:'bad',q:'아쉬웠던 점도 알려주세요.',hint:'솔직히 최대한 많이 적어주시면 수업 개발에 많은 도움이 됩니다.',type:'bad',need:'아쉬운 점을 적거나 ‘딱히 없었어요’를 눌러주세요.'},
+  {id:'bad',q:'아쉬웠던 점도 알려주세요.',hint:'솔직히 최대한 많이 적어주시면 수업 개발에 많은 도움이 됩니다.',type:'bad',optional:true},
   {id:'name',q:'성함을 알려주세요.',hint:'연구비를 받으실 분의 이름이에요.',type:'name',need:'성함을 적어주세요.'},
   {id:'acct',q:'연구비 받으실 계좌를 적어주세요.',hint:'피드백을 확인한 뒤 순서대로 입금해 드려요.',type:'acct',need:'은행과 계좌번호를 적어주세요.'}
 ];
@@ -109,16 +108,15 @@ async function send(answers){
     const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({...answers,id:SID}),signal:c.signal});
     const j=await r.json();
     if(!j.ok)throw new Error('not saved');
-    mine=+j.no||0;
   }finally{clearTimeout(t)}
 }
 /* ------------------------------------------- */
 
 const $=i=>document.getElementById(i),panel=$('panel');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const blank=()=>({teacher:'',score:0,good:'',bad:'',name:'',bank:'',acct:'',agree:false});
+const blank=()=>({teacher:'',score:0,good:'',bad:'',name:'',diff:false,holder:'',bank:'',bankEtc:false,acct:'',agree:false});
 /* 숫자를 불러오지 못하면 이 값을 보여줍니다 */
-let total=1296,mine=0;
+let total=1296;
 let i=-1,a=blank(),review='',timer=0;
 
 /* 문항이 넘어갈수록 앉은 자세에서 일어서며 기지개를 켭니다 */
@@ -151,26 +149,28 @@ function move(to){
 const press=(on,cls,val,txt)=>`<button type="button" class="${cls}" data-v="${esc(val)}" aria-pressed="${!!on}">${esc(txt)}</button>`;
 /* 띄어쓰기는 한 칸씩만 글자 수에 넣습니다 */
 const len=s=>[...s.trim().replace(/\s+/g,' ')].length;
-const count=s=>{const n=len(s),m=STEPS.find(x=>x.id==='good').min;return n<m?`${n} / ${m}자 (${m-n}자 더 적어주세요)`:`${n}자, 충분해요. 감사합니다!`};
+const count=s=>`${len(s)}/${STEPS.find(x=>x.id==='good').min}자`;
 const FIELD={
-  teacher:()=>`<div class="opts">${TEACHERS.map(t=>press(a.teacher===t,'opt',t,t+' 바디컨설턴트')).join('')}</div>
-    <label>다른 바디컨설턴트라면<input type="text" id="other" placeholder="바디컨설턴트 이름" autocomplete="off" value="${esc(TEACHERS.includes(a.teacher)?'':a.teacher)}"></label>`,
+  teacher:()=>`<div class="opts">${TEACHERS.map(t=>press(a.teacher===t,'opt',t,t+' 바디컨설턴트')).join('')}</div>`,
   score:()=>`<div class="score">${[1,2,3,4,5].map(n=>`<button type="button" class="opt" data-v="${n}" aria-pressed="${a.score===n}" aria-label="${n}점">${n}</button>`).join('')}</div>
     <div class="ends"><span>아쉬웠어요</span><span>아주 좋았어요</span></div>`,
   good:()=>`<label>어떤 점이 좋았나요?<textarea id="good" placeholder="예) 제 자세가 왜 틀어졌는지 쉽게 알려주셔서 좋았어요.">${esc(a.good)}</textarea></label><p class="count" id="count">${count(a.good)}</p>`,
   bad:()=>`<label>아쉬웠던 점<textarea id="bad" placeholder="편하게 적어주세요.">${esc(a.bad)}</textarea></label>`,
-  name:()=>`<label>성함<input type="text" id="name" autocomplete="name" value="${esc(a.name)}"></label>`,
-  acct:()=>`<label>은행<input type="text" id="bank" list="banks" placeholder="예) 국민은행" autocomplete="off" value="${esc(a.bank)}"></label>
-    <datalist id="banks">${['국민은행','신한은행','우리은행','하나은행','농협은행','기업은행','카카오뱅크','토스뱅크','케이뱅크','새마을금고','우체국'].map(b=>`<option value="${b}">`).join('')}</datalist>
+  name:()=>`<label>성함<input type="text" id="name" autocomplete="name" value="${esc(a.name)}"></label>
+    <label class="agree"><input type="checkbox" id="diff" ${a.diff?'checked':''}><span>예금주명과 달라요</span></label>
+    <div id="holderBox" ${a.diff?'':'hidden'}><label>예금주명<input type="text" id="holder" autocomplete="off" value="${esc(a.holder)}"></label></div>
+    <p class="terms flat">성함과 예금주명이 다르면 입금이 어려울 수 있어요. 다를 경우 꼭 체크해 주세요.</p>`,
+  acct:()=>`<label>은행<select id="bank"><option value="">은행을 선택해 주세요</option>${BANKS.map(b=>`<option ${!a.bankEtc&&a.bank===b?'selected':''}>${b}</option>`).join('')}<option value="etc" ${a.bankEtc?'selected':''}>다른 은행 (직접 입력)</option></select></label>
+    <div id="etcBox" ${a.bankEtc?'':'hidden'}><label>은행 이름<input type="text" id="etc" autocomplete="off" value="${esc(a.bankEtc?a.bank:'')}"></label></div>
     <label>계좌번호<input type="text" id="acct" inputmode="numeric" autocomplete="off" placeholder="숫자만 적어도 돼요" value="${esc(a.acct)}"></label>
     <label class="agree"><input type="checkbox" id="agree" ${a.agree?'checked':''}><span>개인정보 수집·이용에 동의해요. (필수)</span></label>
-    <p class="terms">목적: 연구비 입금<br>항목: 성함, 은행, 계좌번호<br>보관 기간: 입금이 끝나면 삭제<br>동의하지 않으실 수 있지만, 그 경우 연구비를 입금해 드릴 수 없어요.</p>`
+    <p class="terms">목적: 연구비 입금<br>항목: 성함, 예금주명, 은행, 계좌번호<br>보관 기간: 입금이 끝나면 삭제<br>동의하지 않으실 수 있지만, 그 경우 연구비를 입금해 드릴 수 없어요.</p>`
 };
 function read(){
   const s=STEPS[i];if(!s)return;
-  if(s.type==='teacher'){const o=$('other').value.trim();if(o)a.teacher=o;else if(!TEACHERS.includes(a.teacher))a.teacher=''}
   if(['good','bad','name'].includes(s.type))a[s.id]=$(s.id).value.trim();
-  if(s.type==='acct'){a.bank=$('bank').value.trim();a.acct=$('acct').value.trim();a.agree=$('agree').checked}
+  if(s.type==='name'){a.diff=$('diff').checked;a.holder=a.diff?$('holder').value.trim():''}
+  if(s.type==='acct'){a.bankEtc=$('bank').value==='etc';a.bank=a.bankEtc?$('etc').value.trim():$('bank').value;a.acct=$('acct').value.trim();a.agree=$('agree').checked}
 }
 function problem(){
   const s=STEPS[i];
@@ -180,9 +180,11 @@ function problem(){
     if(!a.agree)return '수집 동의에 체크해 주세요.';
     return '';
   }
+  if(s.optional)return '';
   if(!a[s.id])return s.need;
+  if(s.type==='name'&&a.diff&&!a.holder)return '예금주명을 적어주세요.';
   const n=s.min?s.min-len(a[s.id]):0;
-  return n>0?`${s.min}자 이상 적어주세요. ${n}자 남았어요.`:'';
+  return n>0?`${s.min}자 이상 적어주세요.`:'';
 }
 function show(focus=true){
   clearTimeout(timer);
@@ -195,18 +197,16 @@ function show(focus=true){
   else if(i<n){
     const s=STEPS[i];
     panel.innerHTML=`<div class="bar"><button type="button" class="back" id="back">이전</button><i><b style="width:${(i+1)/n*100}%"></b></i><span>${i+1} / ${n}</span></div>
-    <form id="f" novalidate><h1 tabindex="-1">${s.q}</h1><p class="hint">${s.hint}</p>${FIELD[s.type]()}
+    <form id="f" novalidate><h1 tabindex="-1">${s.q}</h1>${s.hint?`<p class="hint">${s.hint}</p>`:'<br>'}${FIELD[s.type]()}
     <p class="err" id="err" role="alert"></p>
-    <div class="go">${s.type==='bad'?'<button type="button" class="alt" id="none">딱히 없었어요</button>':''}<button class="main" id="next">${i===n-1?'제출하기':'다음'}</button></div></form>`;
-  }else panel.innerHTML=`<h1 tabindex="-1">제출이 끝났어요.<br>고맙습니다!</h1>${mine?`
-    <p class="nth">${mine.toLocaleString('ko-KR')}번째 참여자가 되셨어요.</p>`:''}
-    <p class="hint">괜찮으시다면 후기도 남겨주세요. 적어주신 내용을 아래에 옮겨두었어요.</p>
+    <div class="go"><button class="main" id="next">${i===n-1?'제출하기':'다음'}</button></div></form>`;
+  }else panel.innerHTML=`<h1 tabindex="-1">제출이 완료됐습니다.<br>프로젝트에 참여해 주셔서 감사합니다.</h1>
+    <p class="hint">적어주신 오늘 후기를 아래에 옮겨두었어요.</p>
     <label>내 후기<textarea id="review">${esc(review)}</textarea></label>
     <div class="duo">
     <a class="main site google" data-copy href="${LINKS.google}" target="_blank" rel="noopener"><span>복사하고</span><strong>'구글 리뷰'</strong><span>작성하러 가기</span></a>
     <a class="main site kakao" data-copy href="${LINKS.kakao}" target="_blank" rel="noopener"><span>복사하고</span><strong>'카카오맵 리뷰'</strong><span>작성하러 가기</span></a></div>
-    <p class="err" id="copied" role="status" style="color:var(--blue);text-align:center;margin:10px 0 0"></p>
-    <p class="note faint">후기는 선택이에요. 쓰지 않으셔도 연구비는 그대로 입금됩니다.</p>`;
+    <p class="err" id="copied" role="status" style="color:var(--blue);text-align:center;margin:10px 0 0"></p>`;
   if(focus){scrollTo(0,0);panel.querySelector('h1').focus({preventScroll:true})}
 }
 async function next(){
@@ -230,19 +230,18 @@ panel.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(!b)return;
   if(b.id==='start'){i=0;show()}
   else if(b.id==='back'){read();i--;show()}
-  else if(b.id==='none'){$('bad').value='딱히 없었어요';next()}
   else if('copy' in b.dataset)copy();
   else if(b.classList.contains('opt')){
     const s=STEPS[i];a[s.id]=s.type==='score'?+b.dataset.v:b.dataset.v;
-    if(s.type==='teacher')$('other').value='';
     panel.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));
     clearTimeout(timer);timer=setTimeout(next,280);
   }
 });
 panel.addEventListener('input',e=>{
+  if(e.target.id==='diff'){$('holderBox').hidden=!e.target.checked;if(e.target.checked)$('holder').focus()}
+  if(e.target.id==='bank'){$('etcBox').hidden=e.target.value!=='etc';if(e.target.value==='etc')$('etc').focus()}
   if(e.target.id==='good')$('count').textContent=count(e.target.value);
   if(e.target.id==='review')review=e.target.value;
-  if(e.target.id==='other'){clearTimeout(timer);if(TEACHERS.includes(a.teacher))a.teacher='';panel.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',false))}
   if($('err'))$('err').textContent='';
 });
 /* 새 버전이 올라와도 답변은 유지합니다. 계좌 정보는 남기지 않습니다. */
